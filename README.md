@@ -103,3 +103,25 @@ Streamable HTTP: `http://127.0.0.1:8765/mcp/` (со слешем), заголо�
 4. Передайте access token в `Authorization: Bearer …`. Шлюз проверяет подпись RSA по Microsoft JWKS, issuer, audience, срок действия, tenant, пользователя, клиент и scope. ID-токен, токен для Graph или другого ресурса и токен без OAuth scope не принимаются.
 
 Это не OAuth discovery для произвольных MCP-клиентов: клиенту нужен настроенный Entra-flow или возможность передать уже полученный Bearer. Живая интеграция с TalTech Entra не проверена. [Протокол PKCE](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow) · [Проверка claims](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation).
+
+## Снимок на диск и работа без сети
+
+Создайте снимок из настроенных источников. Это отдельная локальная команда: дашборд, SSO и подключение к удалённому MCP-клиенту ей не нужны. Для живого чтения Moodle по-прежнему требуется отдельно разрешённый сервисный токен.
+
+```sh
+unset TALTECH_SNAPSHOT_JSON
+# Пример на синтетических данных. Укажите разрешённые локальные входные файлы:
+export TALTECH_OIS_JSON=fixtures/ois.example.json
+export TALTECH_TIMETABLE_ICS=fixtures/timetable.example.ics
+.venv/bin/taltech-gateway snapshot --days 60 --output data/student.json
+
+# Включить только локальные данные, без обращений к Moodle:
+export TALTECH_SNAPSHOT_JSON=data/student.json
+unset TALTECH_MOODLE_TOKEN
+export TALTECH_API_KEY="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+.venv/bin/taltech-gateway http --port 8765
+```
+
+В режиме снимка REST и MCP читают один JSON. `/v1/sources` показывает время сбора, границы сохранённого интервала и наличие данных. Запрос событий за пределами снимка вернёт ошибку, а не притворится, что событий нет. Moodle ограничен тем, что вернул его список предстоящих событий при сборе. Для работы целиком без сети используй локальный Bearer или MCP STDIO: проверка Entra может потребовать ключи Microsoft.
+
+Файл заменяется атомарно только после успешного чтения всех выбранных источников. В него попадают нормализованные курсы, события и оценки ÕIS, но не пароли, токены и cookies. Файл не шифруется; на POSIX он создаётся с правами `0600`. Не размещай его в общем или облачном каталоге. `data/` исключён из Git; если выберешь другую папку, следи, чтобы она не попадала в коммиты.
