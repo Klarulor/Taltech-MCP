@@ -20,9 +20,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
+sso = ["msal>=1.31,<2"]
 
 [project.scripts]
 taltech-gateway = "taltech_mcp.__main__:main"
+taltech-sso-login = "taltech_mcp.sso_client:main"
 
 [tool.setuptools.packages.find]
 include = ["taltech_mcp*"]
