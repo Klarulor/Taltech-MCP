@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "courses": [{"id":"EXAMPLE101","title":"Synthetic study skills","code":"EXAMPLE101"}],
+  "grades": [{"course_id":"EXAMPLE101","label":"Practice result","value":"Pass"}],
+  "events": [{
+    "id":"demo-exam-2027",
+    "source":"ois",
+    "title":"Synthetic exam",
+    "kind":"exam",
+    "starts_at":"2027-01-11T10:00:00+02:00",
+    "ends_at":"2027-01-11T12:00:00+02:00",
+    "course_id":"EXAMPLE101",
+    "location":"DEMO-1"
+  }]
+}
